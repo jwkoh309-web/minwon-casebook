@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사업1팀 현장 민원 사례집</title>
+<style>
+  :root{
+    --ink:#20302C;
+    --paper:#ECE8DC;
+    --card:#FCFBF6;
+    --accent:#2F6F62;
+    --accent-warm:#C2703A;
+    --muted:#6B6A60;
+    --line:#D8D3C3;
+    --radius:4px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Helvetica,Arial,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{
+    font-family:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace;
+  }
+  .topbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:28px 20px 22px;
+  }
+  .topbar-inner{
+    max-width:720px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    margin:0 0 6px;
+    font-size:.72rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#C9C4B0;
+  }
+  .topbar h1{
+    margin:0;
+    font-size:1.5rem;
+    font-weight:700;
+    letter-spacing:-.01em;
+  }
+  .count{
+    margin:8px 0 0;
+    font-size:.8rem;
+    color:#A9C9BF;
+  }
+  .container{
+    max-width:720px;
+    margin:0 auto;
+    padding:18px 20px 60px;
+  }
+  .search-row{
+    position:sticky;
+    top:0;
+    background:var(--paper);
+    padding:14px 0 10px;
+    z-index:5;
+  }
+  #searchInput{
+    width:100%;
+    padding:11px 14px;
+    font-size:.95rem;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--card);
+    color:var(--ink);
+    outline:none;
+  }
+  #searchInput:focus{
+    border-color:var(--accent);
+  }
+  .tags-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:6px 0 20px;
+  }
+  .tag-btn{
+    appearance:none;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--ink);
+    font-size:.8rem;
+    padding:6px 14px 6px 12px;
+    cursor:pointer;
+    font-family:inherit;
+    clip-path:polygon(0 0,100% 0,100% 65%,91% 100%,0 100%);
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .tag-btn .n{
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;
+    color:var(--muted);
+    margin-left:6px;
+    font-size:.74rem;
+  }
+  .tag-btn.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  .tag-btn.active .n{ color:#D9ECE6; }
+  .tag-btn.warm{
+    border-color:var(--accent-warm);
+  }
+  .list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 16px 14px;
+    cursor:pointer;
+  }
+  .card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .card-title{
+    font-weight:700;
+    font-size:1.02rem;
+    margin:0;
+  }
+  .card-date{
+    flex:none;
+    font-size:.74rem;
+    color:var(--muted);
+    white-space:nowrap;
+    margin-top:2px;
+  }
+  .card-tags{
+    margin:8px 0 0;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .mini-tag{
+    font-size:.72rem;
+    color:var(--accent);
+    background:rgba(47,111,98,.08);
+    padding:2px 8px;
+    border-radius:2px;
+  }
+  .preview{
+    margin:10px 0 0;
+    font-size:.88rem;
+    color:var(--ink);
+    opacity:.82;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    white-space:pre-line;
+  }
+  .detail{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    display:none;
+  }
+  .card.open .detail{ display:block; }
+  .card.open .preview{ display:none; }
+  .field{ margin-bottom:14px; }
+  .field:last-child{ margin-bottom:0; }
+  .field .label{
+    font-size:.7rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--accent-warm);
+    margin:0 0 4px;
+    font-weight:700;
+  }
+  .field .val{
+    font-size:.88rem;
+    white-space:pre-wrap;
+    margin:0;
+  }
+  .field .val.empty{ color:var(--muted); font-style:italic; }
+  .field .val a{ color:var(--accent); }
+  .empty-state{
+    text-align:center;
+    color:var(--muted);
+    padding:60px 20px;
+    font-size:.9rem;
+  }
+  .footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:.74rem;
+    padding:18px 0 30px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <p class="eyebrow">사업1팀 · 현장 대응 자산화 아카이브</p>
+    <h1>현장 민원 사례집</h1>
+    <p class="count mono" id="caseCount"></p>
+  </div>
+</header>
+
+<main class="container">
+  <div class="search-row">
+    <input id="searchInput" type="search" placeholder="제목, 내용, 태그로 검색" autocomplete="off">
+  </div>
+
+  <div class="tags-row" id="tagsRow"></div>
+
+  <div class="list" id="caseList"></div>
+
+  <div class="empty-state" id="emptyState" hidden>표시할 사례가 없습니다.<br>다른 태그를 선택하거나 검색어를 지워보세요.</div>
+</main>
+
+<div class="footer">최근 업데이트 · 2026.06.17</div>
+
+<script>
+const DATA = [{"id": 1, "title": "대상자민원  25 -뉴딜 김천", "fundType": "보조금", "tags": ["대상자 이웃간 갈등"], "situation": "2. 민원사항 확인 (12/17)\n-김O균 세대 앞집에서 김O균 세대 담장공사에 대해 부실공사라며 지자체에 여러번 민원을 제기함\n-김천시에서 공문을 보내 민원해결을 요청해왔으며, 그에 따라 김O균 세대와 민원인(여O련)님을 미팅함\n\n-공사내용 확인\n\n :김O균 세대에서 요청한 것은 앞집 뒷마당에 자기 땅이 더 있어 그 경계에 대한 담을 쌓아달라는 내용이었고\n  요청에 따라 담장을 신설함 (4.6m*1.8m) > 때문에 기존 담장과의 이격있음\n :김O균 세대는 공사에 만족하고 있으며 별다른 조치를 취하고 싶어 하지 않음  \n\n-민원인(여O련) 내용 확인\n :여O련님은 김O균 세대에 몇년간 기존 담장이 무너질까 우려된다 이야기를 한 상황이었으며, 기존 담장을\n  보강하는 식의 공사가 이뤄질 줄 알았지만 새로운 담장을 쌓는 공사로 진행되어 부실공사라는 민원을 넣음\n\n  >요청사항은 2가지로 파악되어 내용 확인함\n  \n  1) 심리적 불안함: 기존 담장이 무너졌을 때 신규담장도 무너질 우려가 있어 불안하다고 함\n  2) 낙엽청소의 어려움: 담장 간 사이가 좁아 낙엽이 들어갔을 때 청소를 할 수 없음\n :위 두가지 우려사항을 이야기하며 해결해주길 요청하였음\n\n-두 당사자의 의견을 우선 모두 들어보았으며 합의점이 생기지 않은 상황으로 지자체에게 우선 상황 공유 예정임\n-시공업체에서 방안을 고려하고 있으나 추가 공사가 가능한지 고려해봐야함\n\n - 결론 : 공사업체는 민원인의 요청한 내용은 너무 과도한 공사내용이고 어렵다고 전달하였고 또한 김o균님도 동의해야한다고 전달했음 , 민원인은 지속적으로 김천시에 민원을 제기하겠다고 함. 이상 )", "occurredAt": "2025-12-17", "response": "1.-민원인(여O련) 면담을 통해서 민원내용을 청취하였고 \n    사전에 공사내용을 인지및 안내한내용을 다시한번 말씀을 드렸으며 \n     그 이후 대상자 (김o균님)부인과 여러차례 다툼이 발생하였으며 \n     당사자간의 민원이라고 판단하고 대응수위를 낮춤 . \n\n2. 공사업체는 민원인의 요청한 내용은 너무 과도한 공사내용이고 어렵다고 전달하였고 또한 김o균님도 동의해야한다고 전달했음 , 민원인은 지속적으로 김천시에 민원을 제기하겠다고 함. 이상 )", "result": "대상자 (김o균님)부인과 공사에 대한 완료 마감을 하고 완료함. \n 대응은 26.2 에   대상자 (김o균님)부인이 하겠다고 해서 마무리함. 그이후 김천시로 부터 연락이 없음", "docLink": "사관본-25-8205", "manager": "홍도식,홍소영", "timestamp": "2026/06/16 5:48:17 오후 GMT+9"}];
+
+const state = { tag: null, q: "" };
+const openIds = new Set();
+
+function esc(s){
+  return (s || "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+}
+
+function tagCounts(){
+  const m = new Map();
+  DATA.forEach(c => c.tags.forEach(t => m.set(t, (m.get(t)||0)+1)));
+  return [...m.entries()].sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0]));
+}
+
+function renderTags(){
+  const row = document.getElementById('tagsRow');
+  const counts = tagCounts();
+  let html = `<button class="tag-btn warm ${state.tag===null?'active':''}" data-tag="">전체<span class="n">${DATA.length}</span></button>`;
+  html += counts.map(([t,n]) => `<button class="tag-btn ${state.tag===t?'active':''}" data-tag="${esc(t)}">${esc(t)}<span class="n">${n}</span></button>`).join('');
+  row.innerHTML = html;
+  row.querySelectorAll('.tag-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.tag;
+      state.tag = t === "" ? null : t;
+      render();
+    });
+  });
+}
+
+function fieldBlock(label, value, isLink){
+  const v = (value || "").trim();
+  if(!v) return `<div class="field"><p class="label">${label}</p><p class="val empty">입력 없음</p></div>`;
+  const body = isLink ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
+  return `<div class="field"><p class="label">${label}</p><p class="val">${body}</p></div>`;
+}
+
+function cardHTML(c){
+  const isOpen = openIds.has(c.id);
+  return `
+  <div class="card ${isOpen?'open':''}" data-id="${c.id}">
+    <div class="card-head">
+      <p class="card-title">${esc(c.title) || '(제목 없음)'}</p>
+      <p class="card-date mono">${esc(c.occurredAt) || '-'}</p>
+    </div>
+    <div class="card-tags">${c.tags.map(t=>`<span class="mini-tag">#${esc(t)}</span>`).join('')}</div>
+    <p class="preview">${esc(c.situation)}</p>
+    <div class="detail">
+      ${fieldBlock('상황 설명', c.situation)}
+      ${fieldBlock('대응방법', c.response)}
+      ${fieldBlock('결과', c.result)}
+      ${fieldBlock('관련 기안 문서', c.docLink)}
+      ${fieldBlock('후원금 분류', c.fundType)}
+      ${fieldBlock('담당자', c.manager)}
+      <p class="card-date mono" style="margin-top:6px;">등록 · ${esc(c.timestamp)}</p>
+    </div>
+  </div>`;
+}
+
+function render(){
+  renderTags();
+  const q = state.q.trim().toLowerCase();
+  const filtered = DATA.filter(c => {
+    const matchTag = !state.tag || c.tags.includes(state.tag);
+    const hay = [c.title,c.situation,c.response,c.result,c.tags.join(' ')].join(' ').toLowerCase();
+    const matchQ = !q || hay.includes(q);
+    return matchTag && matchQ;
+  });
+  document.getElementById('caseCount').textContent = `총 ${DATA.length}건 중 ${filtered.length}건 표시`;
+  const list = document.getElementById('caseList');
+  list.innerHTML = filtered.map(cardHTML).join('');
+  document.getElementById('emptyState').hidden = filtered.length !== 0;
+  list.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = Number(card.dataset.id);
+      if(openIds.has(id)) openIds.delete(id); else openIds.add(id);
+      render();
+    });
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.q = e.target.value;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
